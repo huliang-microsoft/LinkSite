@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkSite — Tech Links</title>
+    <style>
+        :root {
+            --bg: #0f1117;
+            --card-bg: #1a1d27;
+            --card-hover: #22263a;
+            --accent: #667eea;
+            --accent2: #764ba2;
+            --text: #e2e4eb;
+            --text-muted: #8b8fa3;
+            --border: #2a2d3a;
+            --search-bg: #1a1d27;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+            padding: 2rem 2rem 1.5rem;
+            text-align: center;
+        }
+        .header h1 { font-size: 2rem; font-weight: 700; }
+        .header p { opacity: 0.85; margin-top: 0.3rem; font-size: 0.95rem; }
+
+        /* Search */
+        .search-wrapper {
+            max-width: 600px;
+            margin: -1.2rem auto 0;
+            padding: 0 1rem;
+            position: relative;
+            z-index: 10;
+        }
+        .search-box {
+            width: 100%;
+            padding: 0.85rem 1rem 0.85rem 2.8rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--search-bg);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .search-box:focus { border-color: var(--accent); }
+        .search-icon {
+            position: absolute;
+            left: 1.9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1rem;
+            pointer-events: none;
+        }
+
+        /* Stats bar */
+        .stats {
+            text-align: center;
+            padding: 1rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Main content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0.5rem 1.5rem 3rem;
+        }
+
+        /* Category section */
+        .category {
+            margin-bottom: 2rem;
+        }
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .category-icon { font-size: 1.3rem; }
+        .category-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+        .category-count {
+            margin-left: auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Link cards grid */
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 0.6rem;
+        }
+        .link-card {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--text);
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .link-card:hover {
+            background: var(--card-hover);
+            border-color: var(--accent);
+        }
+        .link-name {
+            flex: 1;
+            font-size: 0.9rem;
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .link-domain {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-left: 0.8rem;
+            white-space: nowrap;
+        }
+        .link-arrow {
+            margin-left: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            transition: color 0.15s;
+        }
+        .link-card:hover .link-arrow { color: var(--accent); }
+
+        /* Note cards */
+        .note-card {
+            padding: 0.75rem 1rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Hidden state for search filtering */
+        .hidden { display: none !important; }
+
+        /* No results */
+        .no-results {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+            display: none;
+        }
+        .no-results.visible { display: block; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .links-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 { font-size: 1.5rem; }
+        }
+
+        /* Back link */
+        .back-link {
+            position: absolute;
+            top: 1.2rem;
+            left: 1.5rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .back-link:hover { color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="header" style="position: relative;">
+        <a href="/" class="back-link">← Home</a>
+        <h1>🔗 Tech Links</h1>
+        <p>Quick access to all engineering resources</p>
+    </div>
+
+    <div class="search-wrapper">
+        <span class="search-icon">🔎</span>
+        <input type="text" class="search-box" id="searchBox"
+               placeholder="Search links by name, category, or domain…"
+               autocomplete="off" autofocus>
+    </div>
+
+    <div class="stats" id="stats">
+        {{ total_links }} links across {{ total_categories }} categories
+    </div>
+
+    <div class="container" id="content">
+        {% for section in sections %}
+        <div class="category" data-category="{{ section.title|lower }}">
+            <div class="category-header">
+                <span class="category-icon">{{ section.icon }}</span>
+                <span class="category-title">{{ section.title }}</span>
+                <span class="category-count">{{ section.links|length }}</span>
+            </div>
+            {% if section.links %}
+            <div class="links-grid">
+                {% for link in section.links %}
+                <a href="{{ link.url }}" target="_blank" rel="noopener"
+                   class="link-card" data-name="{{ link.name|lower }}" data-domain="{{ link.domain|lower }}">
+                    <span class="link-name">{{ link.name }}</span>
+                    <span class="link-domain">{{ link.domain }}</span>
+                    <span class="link-arrow">→</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% for note in section.notes %}
+            <div class="note-card">{{ note }}</div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="no-results" id="noResults">
+        No links match your search.
+    </div>
+
+    <script>
+        const searchBox = document.getElementById('searchBox');
+        const categories = document.querySelectorAll('.category');
+        const noResults = document.getElementById('noResults');
+
+        searchBox.addEventListener('input', () => {
+            const q = searchBox.value.toLowerCase().trim();
+            let anyVisible = false;
+
+            categories.forEach(cat => {
+                const catName = cat.dataset.category;
+                const cards = cat.querySelectorAll('.link-card');
+                let catHasVisible = false;
+
+                cards.forEach(card => {
+                    const name = card.dataset.name;
+                    const domain = card.dataset.domain;
+                    const match = !q || name.includes(q) || domain.includes(q) || catName.includes(q);
+                    card.classList.toggle('hidden', !match);
+                    if (match) catHasVisible = true;
+                });
+
+                // Also show category if a note matches
+                const notes = cat.querySelectorAll('.note-card');
+                notes.forEach(note => {
+                    const match = !q || note.textContent.toLowerCase().includes(q);
+                    note.classList.toggle('hidden', !match);
+                    if (match) catHasVisible = true;
+                });
+
+                cat.classList.toggle('hidden', !catHasVisible);
+                if (catHasVisible) anyVisible = true;
+            });
+
+            noResults.classList.toggle('visible', !anyVisible);
+        });
+
+        // Keyboard shortcut: "/" to focus search
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '/' && document.activeElement !== searchBox) {
+                e.preventDefault();
+                searchBox.focus();
+            }
+            if (e.key === 'Escape') {
+                searchBox.value = '';
+                searchBox.dispatchEvent(new Event('input'));
+                searchBox.blur();
+            }
+        });
+    </script>
+</body>
+</html>
